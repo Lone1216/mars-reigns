@@ -119,6 +119,14 @@
       background: #f59e0b;
       box-shadow: 0 0 10px rgba(245, 158, 11, 0.9);
     }
+    .preview-dot.dir-up {
+      background: #34d399;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+    }
+    .preview-dot.dir-down {
+      background: #fb7185;
+      box-shadow: 0 0 10px rgba(251, 113, 133, 0.9);
+    }
 
     /* Card stack & swipe physics */
     .card-stage {
@@ -362,11 +370,16 @@
 
       <!-- Main Storyline Progress Strip -->
       <div class="mt-2 rounded-xl bg-slate-900/80 border border-slate-800/90 px-3 py-1.5">
-        <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+        <div class="flex items-center justify-between text-[10px] font-bold mb-1 gap-1.5">
           <span id="story-label" class="text-amber-300 flex items-center gap-1 truncate">
             <i data-lucide="flag" class="w-3 h-3 shrink-0"></i> 主線 0/5：籌備星艦入軌試飛
           </span>
-          <span id="best-record" class="text-slate-400 font-medium shrink-0 ml-2">最高紀錄：0 個月</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-difficulty" type="button" title="切換遊戲難度" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border bg-sky-500/20 text-sky-300 border-sky-400/40 hover:brightness-110 transition">
+              普通
+            </button>
+            <span id="best-record" class="text-slate-400 font-medium">最高紀錄：0 個月</span>
+          </div>
         </div>
         <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
           <div id="story-progress-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500" style="width: 6%"></div>
@@ -457,6 +470,15 @@
           <div>
             <div class="text-[11px] text-slate-400">最高執掌紀錄</div>
             <div id="gameover-best" class="text-lg font-extrabold text-sky-400">0 個月</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-400 text-center">下輪難度設定</div>
+          <div id="gameover-diff-group" class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-go-diff="easy" class="go-diff-btn py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800/70 text-slate-300 transition">簡單</button>
+            <button type="button" data-go-diff="normal" class="go-diff-btn py-1.5 rounded-lg text-xs font-bold border border-sky-400/70 bg-sky-500/25 text-sky-200 transition">普通</button>
+            <button type="button" data-go-diff="hard" class="go-diff-btn py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800/70 text-slate-300 transition">困難</button>
           </div>
         </div>
 
@@ -568,6 +590,46 @@
     </div>
   </div>
 
+  <!-- Difficulty Selection Modal -->
+  <div id="modal-difficulty" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="gauge" class="w-5 h-5 text-amber-400"></i>
+          <h2 class="text-base font-extrabold text-white">選擇遊戲難度</h2>
+        </div>
+        <button id="btn-close-difficulty" class="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <button type="button" data-diff-pick="easy" class="diff-option-card w-full text-left rounded-xl p-3 border border-slate-700/80 bg-slate-800/60 hover:border-emerald-400/70 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-sm font-extrabold text-emerald-300">簡單模式</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">波動 0.75x</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">數值加減較溫和，拖曳卡牌時頂部圓點會直接以<strong class="text-emerald-300">綠增</strong>/<strong class="text-rose-300">紅減</strong>提示方向，適合輕鬆體驗主線劇情。</p>
+        </button>
+
+        <button type="button" data-diff-pick="normal" class="diff-option-card w-full text-left rounded-xl p-3 border border-slate-700/80 bg-slate-800/60 hover:border-sky-400/70 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-sm font-extrabold text-sky-300">普通模式</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/35">標準 1.0x</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">經典《王權》平衡設定。拖曳時僅以白點與金點提示受影響的指標與幅度，不劇透增減方向。</p>
+        </button>
+
+        <button type="button" data-diff-pick="hard" class="diff-option-card w-full text-left rounded-xl p-3 border border-slate-700/80 bg-slate-800/60 hover:border-rose-400/70 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-sm font-extrabold text-rose-300">困難模式</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/35">波動 1.35x</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">每一次決策衝擊大幅加劇，並<strong class="text-rose-300">隱藏頂部預覽圓點</strong>，完全憑直覺與商業嗅覺在鋼索上生存！</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==========================================
     // 1. ADVISOR ASSETS & CHARACTER METADATA
@@ -614,6 +676,33 @@
     // ==========================================
     // 2. ENDINGS CATALOG (8 COLLAPSES + 1 LEGENDARY)
     // ==========================================
+    const DIFFICULTIES = {
+      easy: {
+        id: "easy",
+        label: "簡單",
+        mult: 0.75,
+        showDots: true,
+        showDirection: true,
+        badgeClass: "px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border bg-emerald-500/20 text-emerald-300 border-emerald-400/40 hover:brightness-110 transition"
+      },
+      normal: {
+        id: "normal",
+        label: "普通",
+        mult: 1.0,
+        showDots: true,
+        showDirection: false,
+        badgeClass: "px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border bg-sky-500/20 text-sky-300 border-sky-400/40 hover:brightness-110 transition"
+      },
+      hard: {
+        id: "hard",
+        label: "困難",
+        mult: 1.35,
+        showDots: false,
+        showDirection: false,
+        badgeClass: "px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border bg-rose-500/20 text-rose-300 border-rose-400/40 hover:brightness-110 transition"
+      }
+    };
+
     const PILLAR_INFO = {
       cash: "資金（現金流與市值）：歸零會破產重整；爆表會觸發全球反壟斷強制拆分。",
       public: "民意（大眾口碑與粉絲）：歸零會遭全網抵制；爆表會陷入狂熱個人崇拜失控。",
@@ -1917,11 +2006,12 @@
           const parsed = JSON.parse(raw);
           return {
             bestMonths: Number(parsed.bestMonths) || 0,
-            unlockedEndings: Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : []
+            unlockedEndings: Array.isArray(parsed.unlockedEndings) ? parsed.unlockedEndings : [],
+            preferredDifficulty: DIFFICULTIES[parsed.preferredDifficulty] ? parsed.preferredDifficulty : "normal"
           };
         }
       } catch (e) {}
-      return { bestMonths: 0, unlockedEndings: [] };
+      return { bestMonths: 0, unlockedEndings: [], preferredDifficulty: "normal" };
     }
 
     const AUTOSAVE_KEY = "reigns_musk_autosave_v1";
@@ -1946,7 +2036,8 @@
         endlessMode: state.endlessMode,
         marsClaimed: state.marsClaimed,
         storyCompleted: state.storyCompleted,
-        storyFlags: { ...state.storyFlags }
+        storyFlags: { ...state.storyFlags },
+        difficulty: state.difficulty
       };
     }
 
@@ -1967,6 +2058,7 @@
       state.marsClaimed = !!snap.marsClaimed;
       state.storyCompleted = Number(snap.storyCompleted) || 0;
       state.storyFlags = (snap.storyFlags && typeof snap.storyFlags === "object") ? { ...snap.storyFlags } : {};
+      state.difficulty = DIFFICULTIES[snap.difficulty] ? snap.difficulty : (meta.preferredDifficulty || "normal");
       state.isGameOver = false;
       state.isAnimating = false;
 
@@ -2034,6 +2126,7 @@
       marsClaimed: false,
       storyCompleted: 0,
       storyFlags: {},
+      difficulty: meta.preferredDifficulty || "normal",
       isAnimating: false
     };
 
@@ -2061,6 +2154,7 @@
     const modalEndings = document.getElementById("modal-endings");
     const modalHelp = document.getElementById("modal-help");
     const modalSave = document.getElementById("modal-save");
+    const modalDifficulty = document.getElementById("modal-difficulty");
 
     const PILLARS = ["cash", "public", "tech", "board"];
 
@@ -2141,6 +2235,12 @@
     function updateHUD(deltas = null) {
       elDate.textContent = formatDate(state.months);
       elBestRecord.textContent = `最高紀錄：${meta.bestMonths} 個月`;
+      const diffCfg = DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
+      const diffBtn = document.getElementById("btn-difficulty");
+      if (diffBtn) {
+        diffBtn.textContent = diffCfg.label;
+        diffBtn.className = diffCfg.badgeClass;
+      }
       elEndingsCount.textContent = `${meta.unlockedEndings.length}/${Object.keys(ENDINGS).length}`;
 
       PILLARS.forEach(key => {
@@ -2202,16 +2302,20 @@
     }
 
     function setPreviewDots(direction) {
+      const diffCfg = DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
       PILLARS.forEach(key => {
         const dot = document.getElementById(`dot-${key}`);
-        dot.classList.remove("active-small", "active-large");
-        if (!direction || !state.currentCard) return;
+        dot.classList.remove("active-small", "active-large", "dir-up", "dir-down");
+        if (!direction || !state.currentCard || !diffCfg.showDots) return;
         const eff = state.currentCard[direction].effects[key] || 0;
         const mag = Math.abs(eff);
         if (mag >= 12) {
           dot.classList.add("active-large");
         } else if (mag > 0) {
           dot.classList.add("active-small");
+        }
+        if (mag > 0 && diffCfg.showDirection) {
+          dot.classList.add(eff > 0 ? "dir-up" : "dir-down");
         }
       });
     }
@@ -2318,6 +2422,7 @@
       document.getElementById("gameover-months").textContent = `${state.months} 個月`;
       document.getElementById("gameover-best").textContent = `${meta.bestMonths} 個月`;
 
+      refreshDifficultyUI();
       lucide.createIcons();
       modalGameOver.classList.remove("hidden");
       modalGameOver.classList.add("flex");
@@ -2338,11 +2443,13 @@
       elCard.style.opacity = "0";
       setPreviewDots(null);
 
-      // Apply stat changes
+      // Apply stat changes scaled by difficulty multiplier
+      const diffCfg = DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
       const deltas = {};
       let dangerTriggered = false;
       PILLARS.forEach(key => {
-        const d = choice.effects[key] || 0;
+        const raw = choice.effects[key] || 0;
+        const d = raw === 0 ? 0 : (raw > 0 ? Math.max(1, Math.round(raw * diffCfg.mult)) : Math.min(-1, Math.round(raw * diffCfg.mult)));
         deltas[key] = d;
         state.stats[key] = Math.max(0, Math.min(100, state.stats[key] + d));
         if (state.stats[key] <= 15 || state.stats[key] >= 85) dangerTriggered = true;
@@ -2534,14 +2641,12 @@
     elBtnRight.addEventListener("click", () => commitChoice("right"));
 
     document.addEventListener("keydown", (e) => {
-      if (modalEndings.classList.contains("flex") || modalHelp.classList.contains("flex") || modalSave.classList.contains("flex")) {
+      if (modalEndings.classList.contains("flex") || modalHelp.classList.contains("flex") || modalSave.classList.contains("flex") || modalDifficulty.classList.contains("flex")) {
         if (e.key === "Escape") {
-          modalEndings.classList.add("hidden");
-          modalEndings.classList.remove("flex");
-          modalHelp.classList.add("hidden");
-          modalHelp.classList.remove("flex");
-          modalSave.classList.add("hidden");
-          modalSave.classList.remove("flex");
+          [modalEndings, modalHelp, modalSave, modalDifficulty].forEach(m => {
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+          });
         }
         return;
       }
@@ -2703,7 +2808,7 @@
         if (slot) {
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-white">存檔槽 ${idx + 1} · 第 ${slot.months} 個月（主線 ${slot.storyCompleted || 0}/5）</span>
+              <span class="text-xs font-extrabold text-white">存檔槽 ${idx + 1} · ${(DIFFICULTIES[slot.difficulty] || DIFFICULTIES.normal).label} · 第 ${slot.months} 月（主線 ${slot.storyCompleted || 0}/5）</span>
               <span class="text-[10px] text-slate-400">${slot.savedAt || ""}</span>
             </div>
             <div class="grid grid-cols-4 gap-1 text-[10px] text-center bg-slate-950/60 rounded-lg py-1.5 border border-slate-800/80">
@@ -2775,6 +2880,75 @@
     document.getElementById("btn-close-save").addEventListener("click", () => {
       modalSave.classList.add("hidden");
       modalSave.classList.remove("flex");
+    });
+
+    // Difficulty Selection Logic
+    function refreshDifficultyUI() {
+      const current = state.difficulty || "normal";
+      document.querySelectorAll(".diff-option-card").forEach(card => {
+        const d = card.getAttribute("data-diff-pick");
+        const activeRing = d === "easy"
+          ? "border-emerald-400 bg-emerald-950/35 ring-1 ring-emerald-400/50"
+          : d === "hard"
+            ? "border-rose-400 bg-rose-950/35 ring-1 ring-rose-400/50"
+            : "border-sky-400 bg-sky-950/35 ring-1 ring-sky-400/50";
+        card.className = `diff-option-card w-full text-left rounded-xl p-3 border transition ${
+          d === current ? activeRing : "border-slate-700/80 bg-slate-800/60 hover:border-slate-500"
+        }`;
+      });
+      document.querySelectorAll(".go-diff-btn").forEach(btn => {
+        const d = btn.getAttribute("data-go-diff");
+        const activeClass = d === "easy"
+          ? "border-emerald-400/80 bg-emerald-500/25 text-emerald-200"
+          : d === "hard"
+            ? "border-rose-400/80 bg-rose-500/25 text-rose-200"
+            : "border-sky-400/80 bg-sky-500/25 text-sky-200";
+        btn.className = `go-diff-btn py-1.5 rounded-lg text-xs font-bold border transition ${
+          d === current ? activeClass : "border-slate-700 bg-slate-800/70 text-slate-400 hover:text-slate-200"
+        }`;
+      });
+    }
+
+    function setDifficulty(newDiff, closeModal = false) {
+      if (!DIFFICULTIES[newDiff]) return;
+      state.difficulty = newDiff;
+      meta.preferredDifficulty = newDiff;
+      saveMeta(meta);
+      sfx.playTick();
+      updateHUD();
+      refreshDifficultyUI();
+      if (!state.isGameOver) {
+        autoSaveRun();
+        elFeedback.textContent = `已切換為「${DIFFICULTIES[newDiff].label}模式」（波動 ${DIFFICULTIES[newDiff].mult}x）`;
+        elFeedback.classList.remove("hidden");
+      }
+      if (closeModal) {
+        modalDifficulty.classList.add("hidden");
+        modalDifficulty.classList.remove("flex");
+      }
+    }
+
+    document.getElementById("btn-difficulty").addEventListener("click", () => {
+      refreshDifficultyUI();
+      modalDifficulty.classList.remove("hidden");
+      modalDifficulty.classList.add("flex");
+    });
+
+    document.getElementById("btn-close-difficulty").addEventListener("click", () => {
+      modalDifficulty.classList.add("hidden");
+      modalDifficulty.classList.remove("flex");
+    });
+
+    document.querySelectorAll(".diff-option-card").forEach(card => {
+      card.addEventListener("click", () => {
+        setDifficulty(card.getAttribute("data-diff-pick"), true);
+      });
+    });
+
+    document.querySelectorAll(".go-diff-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setDifficulty(btn.getAttribute("data-go-diff"), false);
+      });
     });
 
     document.getElementById("btn-export-code").addEventListener("click", () => {
